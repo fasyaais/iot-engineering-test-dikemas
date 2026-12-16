@@ -1,0 +1,2 @@
+ALTER TABLE telemetry DROP COLUMN IF EXISTS temperature;
+ALTER TABLE telemetry DROP COLUMN IF EXISTS humidity;

@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: iot
+      POSTGRES_PASSWORD: iot
+      POSTGRES_DB: iot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot -d iot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    profiles: ["local-mqtt"]
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./backend/docker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: docker/Dockerfile
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://iot:iot@postgres:5432/iot?sslmode=disable
+      MQTT_URL: ${MQTT_URL:-ssl://broker.hivemq.com:8883}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:-factory-backend}
+      MQTT_TOPIC_ROOT: ${MQTT_TOPIC_ROOT:-factory/fasyaais-demo9a3f}
+      OFFLINE_AFTER_SECONDS: ${OFFLINE_AFTER_SECONDS:-15}
+      COMMAND_TTL_SECONDS: ${COMMAND_TTL_SECONDS:-10}
+      DASHBOARD_DIR: /dashboard
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dashboard:/dashboard:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

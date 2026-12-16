@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "author": "Fasya",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-s3-devkitc-1",
+      "id": "esp",
+      "top": 100,
+      "left": 420,
+      "attrs": {}
+    },
+    {
+      "type": "board-ssd1306",
+      "id": "oled",
+      "top": 30,
+      "left": 40,
+      "attrs": { "i2cAddress": "0x3c" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "potVib",
+      "top": 170,
+      "left": 30,
+      "attrs": { "value": "0", "travelLength": "45" }
+    },
+    {
+      "type": "wokwi-slide-potentiometer",
+      "id": "potCur",
+      "top": 170,
+      "left": 130,
+      "attrs": { "value": "0", "travelLength": "45" }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "estopSw",
+      "top": 360,
+      "left": 50,
+      "attrs": { "value": "1", "bounce": "0" }
+    },
+    {
+      "type": "wokwi-slide-switch",
+      "id": "netLossSw",
+      "top": 360,
+      "left": 150,
+      "attrs": { "value": "1", "bounce": "0" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnStart",
+      "top": 480,
+      "left": 30,
+      "attrs": { "color": "green", "label": "START", "bounce": "0", "key": "s" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnStop",
+      "top": 480,
+      "left": 110,
+      "attrs": { "color": "red", "label": "STOP", "bounce": "0", "key": "t" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btnReset",
+      "top": 480,
+      "left": 190,
+      "attrs": { "color": "blue", "label": "RESET", "bounce": "0", "key": "r" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay",
+      "top": 50,
+      "left": 700,
+      "attrs": { "transistor": "pnp" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rMotor",
+      "top": 150,
+      "left": 700,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledMotor",
+      "top": 200,
+      "left": 720,
+      "attrs": { "color": "orange", "label": "MOTOR" }
+    },
+    {
+      "type": "wokwi-servo",
+      "id": "servo",
+      "top": 30,
+      "left": 980,
+      "attrs": { "horn": "single" }
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "buzzer",
+      "top": 170,
+      "left": 1000,
+      "attrs": { "volume": "0.6" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledIdle",
+      "top": 280,
+      "left": 680,
+      "attrs": { "color": "green", "label": "IDLE" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rIdle",
+      "top": 340,
+      "left": 690,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledRun",
+      "top": 280,
+      "left": 760,
+      "attrs": { "color": "yellow", "label": "RUN" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rRun",
+      "top": 340,
+      "left": 770,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledFault",
+      "top": 280,
+      "left": 840,
+      "attrs": { "color": "red", "label": "FAULT" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "rFault",
+      "top": 340,
+      "left": 850,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblPotVib",
+      "top": 140,
+      "left": 26,
+      "attrs": { "text": "VIBRATION (0-1g)", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblPotCur",
+      "top": 140,
+      "left": 130,
+      "attrs": { "text": "CURRENT (0-5A)", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblEstop",
+      "top": 332,
+      "left": 46,
+      "attrs": { "text": "E-STOP (LEFT=ACTIVE)", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblNetLoss",
+      "top": 332,
+      "left": 196,
+      "attrs": { "text": "SIM UPLINK LOSS (LEFT=LOST)", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblRelay",
+      "top": 22,
+      "left": 702,
+      "attrs": { "text": "MOTOR RELAY", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblServo",
+      "top": 118,
+      "left": 990,
+      "attrs": { "text": "COOLANT VALVE", "fontSize": "14" }
+    },
+    {
+      "type": "wokwi-text",
+      "id": "lblBuzzer",
+      "top": 155,
+      "left": 1000,
+      "attrs": { "text": "ALARM", "fontSize": "14" }
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3.1", "oled:VCC", "red", [] ],
+    [ "esp:GND.1", "oled:GND", "black", [] ],
+    [ "esp:8", "oled:SDA", "cyan", [] ],
+    [ "esp:9", "oled:SCL", "blue", [] ],
+    [ "esp:3V3.1", "potVib:VCC", "red", [] ],
+    [ "esp:GND.1", "potVib:GND", "black", [] ],
+    [ "esp:1", "potVib:SIG", "orange", [] ],
+    [ "esp:3V3.1", "potCur:VCC", "red", [] ],
+    [ "esp:GND.1", "potCur:GND", "black", [] ],
+    [ "esp:2", "potCur:SIG", "orange", [] ],
+    [ "esp:GND.2", "estopSw:1", "black", [] ],
+    [ "esp:13", "estopSw:2", "purple", [] ],
+    [ "esp:GND.2", "netLossSw:1", "black", [] ],
+    [ "esp:14", "netLossSw:2", "purple", [] ],
+    [ "esp:10", "btnStart:1.l", "green", [] ],
+    [ "esp:GND.2", "btnStart:2.l", "black", [] ],
+    [ "esp:11", "btnStop:1.l", "green", [] ],
+    [ "esp:GND.2", "btnStop:2.l", "black", [] ],
+    [ "esp:12", "btnReset:1.l", "green", [] ],
+    [ "esp:GND.2", "btnReset:2.l", "black", [] ],
+    [ "esp:3V3.2", "relay:VCC", "red", [] ],
+    [ "esp:GND.3", "relay:GND", "black", [] ],
+    [ "esp:15", "relay:IN", "orange", [] ],
+    [ "esp:3V3.2", "relay:COM", "red", [] ],
+    [ "relay:NO", "rMotor:1", "orange", [] ],
+    [ "rMotor:2", "ledMotor:A", "orange", [] ],
+    [ "ledMotor:C", "esp:GND.4", "black", [] ],
+    [ "esp:5V", "servo:V+", "red", [] ],
+    [ "esp:GND.3", "servo:GND", "black", [] ],
+    [ "esp:7", "servo:PWM", "orange", [] ],
+    [ "esp:16", "buzzer:2", "orange", [] ],
+    [ "buzzer:1", "esp:GND.2", "black", [] ],
+    [ "esp:17", "ledIdle:A", "green", [] ],
+    [ "ledIdle:C", "rIdle:1", "green", [] ],
+    [ "rIdle:2", "esp:GND.3", "black", [] ],
+    [ "esp:18", "ledRun:A", "yellow", [] ],
+    [ "ledRun:C", "rRun:1", "yellow", [] ],
+    [ "rRun:2", "esp:GND.3", "black", [] ],
+    [ "esp:21", "ledFault:A", "red", [] ],
+    [ "ledFault:C", "rFault:1", "red", [] ],
+    [ "rFault:2", "esp:GND.4", "black", [] ]
+  ],
+  "dependencies": {}
+}

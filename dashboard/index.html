@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Press 01 — Monitoring &amp; Kontrol</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="identity">
+        <p class="kicker">Plant A / Lini 1</p>
+        <h1>Press 01</h1>
+        <p class="subtitle">Monitoring kondisi mesin dan kontrol jarak jauh</p>
+      </div>
+      <div class="connection">
+        <div id="uplinkBadge" class="status-tag" data-tone="muted">
+          <span class="status-mark" aria-hidden="true"></span>
+          <span id="uplinkText">Memuat data</span>
+        </div>
+        <p class="updated">Diperbarui <time id="updatedAt">—</time></p>
+      </div>
+    </header>
+
+    <div id="apiError" class="banner" role="alert" hidden></div>
+
+    <main class="layout">
+      <section class="panel machine-panel" aria-labelledby="conditionHeading">
+        <div class="panel-head">
+          <h2 id="conditionHeading" class="section-title">Kondisi mesin</h2>
+          <dl class="meta-list">
+            <div>
+              <dt>Terakhir terlihat</dt>
+              <dd id="lastSeen">—</dd>
+            </div>
+            <div>
+              <dt>Heartbeat</dt>
+              <dd id="heartbeat">—</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="stateBlock" class="state-block" data-state="BOOT">
+          <strong id="stateText">MENUNGGU PERANGKAT</strong>
+          <span id="stateNote">Mencari telemetry dari press-01.</span>
+        </div>
+
+        <div id="offlineNotice" class="notice" hidden>
+          <strong>Uplink terputus.</strong>
+          <span>Safety loop tetap berjalan lokal di mesin. Perintah jarak jauh dinonaktifkan sampai koneksi kembali.</span>
+        </div>
+
+        <div class="metrics" aria-label="Metrik sensor">
+          <article class="metric" data-metric="vibration" data-tone="ok">
+            <div class="metric-head">
+              <h3>Getaran</h3>
+              <p class="metric-value"><span id="vibValue">—</span><span class="unit">g</span></p>
+            </div>
+            <div class="metric-track" aria-hidden="true">
+              <span class="metric-fill"></span>
+              <span class="metric-tick warn"></span>
+              <span class="metric-tick crit"></span>
+            </div>
+            <p class="metric-limits">Peringatan ≥ 0.40 · Kritis ≥ 0.60 g</p>
+          </article>
+
+          <article class="metric" data-metric="current" data-tone="ok">
+            <div class="metric-head">
+              <h3>Arus</h3>
+              <p class="metric-value"><span id="currentValue">—</span><span class="unit">A</span></p>
+            </div>
+            <div class="metric-track" aria-hidden="true">
+              <span class="metric-fill"></span>
+              <span class="metric-tick warn"></span>
+              <span class="metric-tick crit"></span>
+            </div>
+            <p class="metric-limits">Peringatan ≥ 3.2 · Kritis ≥ 4.0 A</p>
+          </article>
+        </div>
+
+        <div class="machine-detail">
+          <section class="subsection" aria-labelledby="outputHeading">
+            <h3 id="outputHeading">Output saat ini</h3>
+            <dl class="kv">
+              <div><dt>Motor</dt><dd id="motorState">—</dd></div>
+              <div><dt>Relay</dt><dd id="relayState">—</dd></div>
+              <div><dt>Katup pendingin</dt><dd id="valveState">—</dd></div>
+              <div><dt>Alarm</dt><dd id="alarmState">—</dd></div>
+              <div><dt>Verifikasi output</dt><dd id="outputsState">—</dd></div>
+            </dl>
+          </section>
+
+          <section class="subsection controls-section" aria-labelledby="controlHeading">
+            <h3 id="controlHeading">Kontrol jarak jauh</h3>
+            <div class="controls" role="group" aria-label="Kirim perintah ke mesin">
+              <button type="button" class="btn btn-start" data-command="START" disabled>START</button>
+              <button type="button" class="btn btn-stop" data-command="STOP" disabled>STOP</button>
+              <button type="button" class="btn btn-reset" data-command="RESET" disabled>RESET</button>
+            </div>
+            <p id="controlHelp" class="help">Perintah hanya request. Perangkat tetap memvalidasi safety lokal dan dapat menolak perintah.</p>
+            <div id="commandFeedback" class="feedback" role="status" aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <div class="side-column">
+        <section class="panel" aria-labelledby="commandsHeading">
+          <div class="panel-head">
+            <h2 id="commandsHeading" class="section-title">Aktivitas perintah</h2>
+            <span class="hint">Terbaru di atas</span>
+          </div>
+          <div id="commandsList" class="compact-list"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="eventsHeading">
+          <div class="panel-head">
+            <h2 id="eventsHeading" class="section-title">Event terakhir</h2>
+            <span class="hint">Fault, peringatan, konektivitas</span>
+          </div>
+          <div id="eventsList" class="event-list"></div>
+        </section>
+      </div>
+
+      <section class="panel chart-panel" aria-labelledby="trendHeading">
+        <div class="panel-head">
+          <div>
+            <h2 id="trendHeading" class="section-title">Jarak ke ambang batas — 5 menit terakhir</h2>
+            <p class="panel-sub">Garis gelap adalah nilai terukur. Garis putus-putus menandai ambang peringatan dan kritis.</p>
+          </div>
+          <span id="chartCount" class="hint">—</span>
+        </div>
+        <div id="charts" class="charts"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Data berasal langsung dari telemetry perangkat dan server. Saat offline, telemetry tidak terkirim, tetapi safety loop dan aktuator tetap berjalan lokal.</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
