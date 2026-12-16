@@ -866,13 +866,12 @@ curl -s http://localhost:8080/api/machines
 
 - QoS publish masih menggunakan QoS 0
 - pesan yang tidak terkirim tidak di-simpan di NVS/flash.
-- **Threshold compile-time**: ambang safety ditetapkan di `DeviceStateManager.h`; perubahan memerlukan build ulang firmware (sengaja mencegah perubahan dari jarak jauh).
-- **Tanpa autentikasi dashboard/API**: belum ada login/RBAC.
-- **Cakupan test belum lengkap**: belum ada test otomatis untuk `SensorManager`, `ActuatorManager`, `CommunicationManager`, `ErrorHandler`, handler HTTP Fiber, dashboard, dan skenario end-to-end Wokwi + broker MQTT. Verifikasi skenario tersebut masih manual.
+- Belum ada login/RBAC.
+- Untuk handling masih tidak mengimplementasikan watchdog
+- Tidak ada sensor i2c
+- Belum proper dalam diagram arsitektur sistem, diagram wire
 
 ### Rencana pengembangan
 
-- Belum menerepkan OTA untuk pembaruan kode device.
-- Untuk handling masih tidak mengimplementasikan watchdog
-- Tidak ada sensor i2c
-- 
+- Menerapkan OTA
+- Di backend menambahkan layer observability untuk logging yang proper
