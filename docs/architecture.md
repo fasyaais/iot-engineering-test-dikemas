@@ -8,18 +8,18 @@ Dokumen ini menjelaskan komponen, alur data, dan keputusan desain sistem monitor
 
 ```mermaid
 flowchart LR
-    subgraph DEVICE["ESP32-S3 / Wokwi — press-01"]
-        VIB["Potensiometer getaran<br/>ADC GPIO1"]
-        CUR["Potensiometer arus<br/>ADC GPIO2"]
-        BTN["Tombol START / STOP / RESET"]
-        ESTOP["E-stop"]
-        SM["DeviceStateManager<br/>BOOT / IDLE / RUNNING / FAULT"]
-        ACT["ActuatorManager<br/>auto valve + verifikasi output"]
-        RELAY["Relay motor<br/>GPIO15"]
-        SERVO["Servo valve<br/>GPIO7"]
-        ALARM["Buzzer + LED"]
-        OLED["OLED SSD1306<br/>I2C display"]
-        COMM["CommunicationManager<br/>WiFi + MQTT TLS"]
+    subgraph DEVICE [ESP32-S3 / Wokwi - press-01]
+        VIB[Potensiometer getaran ADC GPIO1]
+        CUR[Potensiometer arus ADC GPIO2]
+        BTN[Tombol START / STOP / RESET]
+        ESTOP[E-stop]
+        SM[DeviceStateManager<br/>BOOT / IDLE / RUNNING / FAULT]
+        ACT[ActuatorManager<br/>auto valve + verifikasi output]
+        RELAY[Relay motor GPIO15]
+        SERVO[Servo valve GPIO7]
+        ALARM[Buzzer + LED]
+        OLED[OLED SSD1306 I2C]
+        COMM[CommunicationManager<br/>WiFi + MQTT TLS]
 
         VIB --> SM
         CUR --> SM
@@ -33,14 +33,14 @@ flowchart LR
         SM --> OLED
     end
 
-    BROKER["MQTT Broker<br/>EMQX TLS :8883"]
+    BROKER[MQTT Broker EMQX TLS 8883]
 
-    subgraph BACKEND["Backend Go Fiber"]
-        MQTT["mqtt.Client<br/>paho"]
-        API["Fiber HTTP API"]
-        SVC["Feature services<br/>machines · telemetry · events · commands"]
-        SWEEP["Offline sweeper"]
-        DB[("PostgreSQL")]
+    subgraph BACKEND [Backend Go Fiber]
+        MQTT[mqtt.Client paho]
+        API[Fiber HTTP API]
+        SVC[Feature services<br/>machines / telemetry / events / commands]
+        SWEEP[Offline sweeper]
+        DB[(PostgreSQL)]
 
         MQTT --> SVC
         SWEEP --> SVC
@@ -48,13 +48,13 @@ flowchart LR
         API --> SVC
     end
 
-    STATIC["Dashboard static<br/>dashboard/"]
-    VUE["Dashboard Vue 3<br/>frontend/"]
+    STATIC[Dashboard static]
+    VUE[Dashboard Vue 3]
 
-    COMM <-->|"telemetry, event, ack (QoS0)<br/>availability retained + LWT<br/>command (sub)"| BROKER
-    BROKER <-->|"subscribe telemetry/event/ack/availability<br/>publish command (QoS1)"| MQTT
-    STATIC -->|"GET /api"| API
-    VUE -->|"GET/POST /api"| API
+    COMM <-->|MQTT TLS 8883| BROKER
+    BROKER <-->|paho MQTT| MQTT
+    STATIC -->|GET /api| API
+    VUE -->|GET POST /api| API
 ```
 
 | Komponen | Teknologi | Tanggung jawab |
@@ -116,20 +116,20 @@ sequenceDiagram
     participant BE as Backend
     participant UI as Dashboard
 
-    D->>B: CONNECT + LWT("offline") + availability retained
+    D->>B: CONNECT + LWT offline + availability retained
     D->>B: telemetry / event / ack
     B->>BE: forward message
-    BE->>UI: WebSocket /api/ws push (snapshot, telemetry, machine, event, command)
+    BE->>UI: GET /api/machines poll 2s
 
     Note over D,B: Koneksi putus mendadak
-    B-->>BE: LWT "offline"
+    B-->>BE: LWT offline
     BE->>BE: machines.online=false + event MACHINE_OFFLINE
     BE-->>UI: machine.online=false
 
-    Note over D: Telemetry/event/ack selama offline dibuang.<br/>Aktuator dan safety loop tetap lokal.
+    Note over D: Telemetry event ack dibuang saat offline, aktuator tetap lokal
 
-    D->>B: reconnect + availability "online" retained
-    B-->>BE: availability "online"
+    D->>B: reconnect + availability online retained
+    B-->>BE: availability online
     BE->>BE: machines.online=true + event MACHINE_ONLINE
 ```
 
@@ -143,12 +143,12 @@ stateDiagram-v2
     BOOT --> IDLE: semua sensor valid
     BOOT --> FAULT: grace 5 detik, sensor invalid
 
-    IDLE --> RUNNING: START (e-stop aman, sensor valid, tanpa warning)
+    IDLE --> RUNNING: START, e-stop aman, sensor valid, tanpa warning
     RUNNING --> IDLE: STOP
 
     IDLE --> FAULT: e-stop / nilai kritis 3 sampel / sensor invalid
     RUNNING --> FAULT: e-stop / nilai kritis 3 sampel / sensor invalid
-    FAULT --> IDLE: RESET + e-stop dilepas + nilai normal 5 sampel
+    FAULT --> IDLE: RESET, e-stop dilepas, nilai normal 5 sampel
 ```
 
 | Transisi | Syarat |
